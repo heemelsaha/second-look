@@ -37,3 +37,7 @@ uv run --locked python scripts/efficiency.py --adjudication /path/to/locked-refe
 Primary measures are within-reader changes in median seconds to final answer and final accuracy. Report both together. A faster reader with lower accuracy is a trade-off. Report misses among adjudicated gaps, undecided answers, changed votes, first-vote accuracy and pairwise agreement as secondary measures. Reference uncertainty excludes a case from accuracy only. A reader's uncertainty counts as a missed correct response. Timing includes both views and both responses.
 
 The scorer rejects missing schedules, missing cases, order changes and invalid timers. It returns assisted minus plain contrasts, with descriptive 95% intervals from 10,000 reader resamples. These intervals describe reader variation on this fixed clip set. They cannot support a claim about new games. Treat incomplete panels as incomplete and preserve their files. Report carryover, interruptions and attrition alongside any results.
+
+## Confidence and versioning
+
+For new packets, ask readers to select confidence from 1 (low) to 5 (high) before the final vote. Report their within-reader change in mean confidence alongside accuracy. A higher rating alone does not show improved judgement. Legacy files without this field can still be scored as a complete legacy cohort. Never mix versions. Use a new folder such as `--folder artifacts/local/window-lab/efficiency-v2` for both preparation and scoring. Retain the original packets.

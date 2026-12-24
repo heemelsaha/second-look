@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "second-look"
-version = "0.13.0rc1"
+version = "0.14.0rc1"
 description = "Competing-Risks Modeling of How Fast Passing Windows Close After a Ball Screen."
 requires-python = ">=3.11,<3.15"
 license = "MIT"

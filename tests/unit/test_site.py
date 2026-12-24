@@ -70,7 +70,7 @@ def test_public_export_holds_four_pages_and_redirects(site, tmp_path):
     target = tmp_path / "public"
     site.export(target)
     pages = {p.name for p in target.glob("*.html")}
-    assert pages == set(PAGES) | {"sensitivity.html"} | {f"{name}.html" for name in site.RETIRED}
+    assert pages == set(PAGES) | {"sensitivity.html", "replay.html"} | {f"{name}.html" for name in site.RETIRED}
     for name in site.RETIRED:
         assert "url=index.html" in (target / f"{name}.html").read_text()
     for page in PAGES:

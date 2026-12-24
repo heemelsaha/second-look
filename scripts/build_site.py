@@ -358,7 +358,7 @@ def overview():
 {windows}
 {forecast}
 {interruptions}
-<p class="lead"><a href="sensitivity.html">Explore all 27 settings and forecast uncertainty</a></p>
+<p class="lead"><a href="replay.html">Replay the first second</a> · <a href="sensitivity.html">Explore all 27 settings and forecast uncertainty</a></p>
 {scoring}
 <p class="lead">I used all seven games while building these measures, so results on new games
 are not known.</p>
@@ -393,7 +393,7 @@ def share_style(text, page):
 def export(target):
     """Write only the public pages, with old addresses pointing at the Overview."""
     (target / "fonts").mkdir(parents=True)
-    for page in (*PAGES, "sensitivity.html"):
+    for page in (*PAGES, "sensitivity.html", "replay.html"):
         (target / page).write_bytes((ROOT / "docs" / page).read_bytes())
     for font in sorted((ROOT / "docs/fonts").iterdir()):
         (target / "fonts" / font.name).write_bytes(font.read_bytes())

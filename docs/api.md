@@ -1,6 +1,6 @@
 # Second Look for Python
 
-Use Python 3.11–3.14. In a checkout, run `uv sync --locked`. To install a local wheel in another environment, run `python -m pip install /path/to/second_look-0.13.0rc1-py3-none-any.whl`. A public package index release is pending.
+Use Python 3.11–3.14. In a checkout, run `uv sync --locked`. To install a local wheel in another environment, run `python -m pip install /path/to/second_look-0.14.0rc1-py3-none-any.whl`. A public package index release is pending.
 
 ## Learn with invented clips
 
@@ -61,3 +61,11 @@ Missing players, duplicate IDs, frame gaps, unsupported rates and bounds violati
 | movement_checks() | Retrospective movement sensitivity when the first expiry leaves no outlet. |
 
 Do not use retrospective summaries as forecasting inputs. Scores describe a geometry rule on seven development games and cannot determine a player's best action. Keep real tracking, generated HTML and individual outputs private.
+
+## Simulate uncertain passing windows
+
+[Open tutorial 4 in Colab](https://colab.research.google.com/github/heemelsaha/second-look/blob/main/examples/04_scenarios.ipynb) or [read the notebook](../examples/04_scenarios.ipynb). The online notebook installs from the current public main branch if needed. Use the locked checkout for exact reproduction.
+
+Call `second_look.opportunity.scenarios(x, radial90, draws=100, seed=42)`. Supply 6 or more consecutive 25 Hz frames in feet, shape (frames, 10, 2), ordered H, S, A, B, C and five defenders. Use centre origin and aligned radial 90% position errors in feet with shape (frames, 10). Only the last six frames enter the velocity calculation. Invalid or missing errors raise ValueError. Use multiples of five draws for balanced ball speeds.
+
+The output contains four-element arrays for clear lane frequency, usable catch-and-release frequency and mean flight seconds under keys `lane`, `usable` and `flight`. The scalar `any` measures at least one usable receiver in a shared draw. See [assumptions and diagnostics](validation/Decision.md).

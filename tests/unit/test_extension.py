@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@pytest.mark.parametrize("name", ["01_windows", "02_import", "03_uncertainty"])
+@pytest.mark.parametrize("name", ["01_windows", "02_import", "03_uncertainty", "04_scenarios"])
 def test_tutorial(name):
     nb = json.loads((ROOT / f"examples/{name}.ipynb").read_text())
     cells = [c for c in nb["cells"] if c["cell_type"] == "code"]

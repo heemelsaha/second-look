@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Look · One second after the screen</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw 4vw;max-width:1180px;font:16px/1.45 system-ui;background:#faf7ef;color:#132e35}
+nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{border-bottom:1px solid #aaa;padding-bottom:14px;letter-spacing:.1em;font:bold 14px monospace}
+a{color:#176457}h1,h2{font:normal clamp(34px,5vw,65px)/1.08 Georgia;margin:.45em 0}h2{font-size:31px}p{max-width:76ch}
+main{display:grid;grid-template-columns: 45% 1fr;gap:4%;align-items:center}svg{width:100%;display:block}#court{background:#132e35;border-radius:14px}
+button,select{font:inherit;color:#143e3c;background:#fffdf7;border:1px solid #bcc6bd;border-radius:6px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true],#play{color:white;background:#176457}input{width:100%;accent-color:#176457}
+#status{font:bold 22px Georgia}small{display:block;font-size:14px;color:#465d5c}output{font:bold 18px monospace}section{border-top:1px solid #acab9c;margin-top:24px;padding-top:15px}
+#numbers{font:24px Georgia;margin:15px 0}#detail{min-height:3em}#bands{margin:10px 0}
+@media(max-width:740px){main{display:block}#court{margin:15px auto;max-width:415px}body{padding:16px}button{padding:6px 9px}nav{font-size:12px}}
+</style>
+<nav>SECOND LOOK / REPLAY LAB <a href="index.html">Study overview ↗</a></nav>
+<h1>Was the pass there the whole time?</h1>
+<p>Follow orange H for one second. The line changes colour when a passing lane gets harder to beat. Watch the blank stretch between two openings.</p>
+<main><div><svg id="court" viewBox="0 0 480 514" role="img" aria-label="Illustrative ten-player half court, orange attacks left"></svg>
+<small>Orange attacks left · Blue defends · Green lanes clear in at least half the simulations. Dashes mark risk.</small></div>
+<div><div class="line"><select id="case" aria-label="Illustrative sequence"></select><output id="clock"></output></div>
+<h2 id="status"></h2>
+<small>Each strip marks confirmed availability under the original rule. Height shows simulated catch-and-shoot availability under the new movement assumptions.</small>
+<svg id="bands" viewBox="0 0 480 236" role="img" aria-label="Receiver timelines and current scenario percentages"></svg>
+<input type="range" aria-label="Frame" id="seek" min="0" max="25" value="0">
+<div class="line"><button id="play">Play slow</button><button id="gap">First gap</button><button id="back">−1 frame</button><button id="next">+1 frame</button></div>
+<p id="detail"></p>
+<small>Illustrative sequences · 100 scenarios per frame · Assumed 0.25 ft position error at the 90th percentile. A simulation can disagree with the three-frame rule. Neither establishes pass success.</small></div></main>
+<section><h2>How does scoring change as the handler waits?</h2>
+<small>Seven-game averages at the selected replay time. Vertical scale runs from 0.80 to 1.00 points. Each later group excludes plays that already ended or passed. The averages describe different groups.</small>
+<svg id="curve" viewBox="0 0 720 112" role="img" aria-label="Average predicted and observed points over the first 0.6 seconds"></svg>
+<p id="value"></p></section>
+<section><div class="line"><h2>What happened in the seven games?</h2><div id="limits"><button>0.20 s</button> <button>0.40 s</button> <button>0.60 s</button></div></div>
+<p>Estimated points per chance for plays with a pass by the selected time versus plays still held then. These are adjusted group averages, separate from the illustration.</p>
+<div id="numbers"></div><small id="support"></small>
+<p>The direction changes with the cutoff. Different players and situations enter each group. The study cannot tell us what another decision on the same play would have earned.</p>
+<a href="sensitivity.html">Explore 27 sensitivity checks →</a></section>
+<script>
+const curve=/*CURVE*/[],cases=/*CASES*/[],results=/*RESULTS*/[],$=id=>document.getElementById(id);
+let t=0,idx=0,timer=null;
+const roles='HSABChsabc', xy=([x,y])=>[240+(x+23)*10,257+y*10];
+$('case').innerHTML=cases.map((c,i)=>'<option value="'+i+'">'+c.name+' · illustration</option>').join('');
+function render(){
+ const frames=cases[idx].frames,f=frames[t],a=f.x.map(xy),open=f.live.flatMap((v,i)=>v?[roles[i+1]]:[]);
+ $('clock').textContent='+'+(t/25).toFixed(2)+' s';
+ $('status').textContent=open.length?'Open now · '+open.join(' + '):'Gap · nobody qualifies';
+ $('seek').value=t;$('gap').disabled=!frames.some(g=>!g.live.some(Boolean));
+ let court='<g stroke="#648284" stroke-width="1.6" fill="none"><rect x="10" y="10" width="460" height="494"/><rect x="10" y="177" width="190" height="160"/><circle cx="200" cy="257" r="60"/><path d="M10 40H108A222 222 0 0 1 108 474H10"/><circle cx="62" cy="257" r="8" stroke="#ffa66d"/></g>';
+ let chart='';
+ for(let i=0;i<4;i++){
+ const [x,y]=a[i+1],good=f.lane[i]>=.5,top=i*56+3;
+ court+='<path d="M'+a[0].join(' ')+'L'+x+' '+y+'" stroke="'+(good?'#68e3be':'#ffaca0')+'" stroke-width="3" stroke-dasharray="'+(good?'none':'5 6')+'"/>';
+ if(f.live[i])court+='<circle cx="'+x+'" cy="'+y+'" r="19" fill="none" stroke="#ffefaa" stroke-width="3"/>';
+ chart+='<text x="0" y="'+(top+27)+'">'+roles[i+1]+'</text><text x="426" y="'+(top+27)+'">'+Math.round(f.p[i]*100)+'%</text>';
+ frames.forEach((v,k)=>{let u=24+15*k,h=v.p[i]*35;
+ chart+='<rect x="'+u+'" y="'+top+'" width="14" height="36" fill="#e4e6db"/><rect x="'+u+'" y="'+(top+36-h)+'" width="14" height="'+h+'" fill="#398f80"/><rect x="'+u+'" y="'+(top+39)+'" width="14" height="5" fill="'+(v.live[i]?'#b44818':'#e4e6db')+'"/>'});
+ }
+ $('bands').innerHTML=chart+'<rect x="'+(24+15*t)+'" width="14" height="218" fill="none" stroke="#122e35" stroke-width="2"/>';
+ $('court').innerHTML=court+a.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle r="13" fill="'+(i<5?'#f6924d':'#88cdf5')+'" stroke="#132e35"/><text y="5" text-anchor="middle" font-weight="bold" fill="#122e35">'+roles[i]+'</text></g>').join('');
+ const v=curve[t];
+ $('curve').innerHTML=['observed','predicted'].map((k,i)=>'<polyline fill="none" stroke="'+(i?'#b44818':'#176457')+'" stroke-width="3" points="'+curve.map((d,j)=>(12+j*46)+','+(100-500*(d[k]-.8))).join(' ')+'"/>').join('')+(v?'<path stroke="#122e35" d="M'+(12+t*46)+' 2v100"/>':'')+'<text x="10" y="111">0 s</text><text x="666" y="111">0.60 s</text>';
+ $('value').textContent=v?'Observed (green) '+v.observed.toFixed(3)+' · Predicted (orange) '+v.predicted.toFixed(3)+' points per chance · '+v.n+' plays':'The scoring study ends at 0.60 seconds. Rewind to compare.';
+ const best=Math.max(...f.p);
+ $('detail').textContent=best?'Highest simulated availability · '+roles[1+f.p.indexOf(best)]+' in '+Math.round(best*100)+' of 100 draws.':'No receiver cleared the simulated lane and release checks in any draw.';
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play slow'}
+function go(n){stop();t=Math.max(0,Math.min(n,25));render()}
+$('case').onchange=e=>{idx=+e.target.value;go(0)};
+$('seek').oninput=e=>go(+e.target.value);$('back').onclick=()=>go(t-1);$('next').onclick=()=>go(t+1);
+$('gap').onclick=()=>go(cases[idx].frames.findIndex(f=>!f.live.some(Boolean)));
+$('play').onclick=()=>{if(timer)return stop();if(t===25)go(0);$('play').textContent='Pause';timer=setInterval(()=>{t++;render();if(t===25)stop()},160)};
+const buttons=document.querySelectorAll('#limits button');
+function compare(i){
+ const r=results[i],mean=k=>r.games.reduce((n,g)=>n+g[k],0)/r.games.length;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ $('numbers').textContent='Pass '+mean('early').toFixed(2)+'   /   Hold '+mean('hold').toFixed(2)+'   ·   Difference '+r.contrast.mean.toFixed(2);
+ $('support').textContent=r.passes+' passes among '+r.n+' eligible plays · '+r.excluded+' early stops excluded · '+r.games.reduce((n,g)=>n+g.low,0)+' with estimated pass probability below 5%.';
+}
+buttons.forEach((b,i)=>b.onclick=()=>compare(i));compare(2);go(8)
+</script></html>

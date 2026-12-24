@@ -102,6 +102,10 @@ def test_external_guardrails():
     panel = {str(i + 100): [clip(i * 100 + j + 10).tolist() for j in range(10)] for i in range(7)}
     pins = {g: f.digest(rows) for g, rows in panel.items()}
     assert not f.evaluate_external(frozen, lock, panel, pins)["meets_rule"]
+    from external_check import evaluate
+    result = evaluate(frozen, lock, panel, pins, f.digest(pins))
+    assert sum(result["replication"]["states"].values()) == 70
+    assert not result["meets_rule"]
     with pytest.raises(ValueError):
         f.evaluate_external(frozen, "changed", panel, pins)
     panel["100"][0] = clip().tolist()

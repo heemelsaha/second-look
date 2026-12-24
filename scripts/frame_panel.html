@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent review</title>
+<style>body{max-width:710px;margin:2em auto;font:17px/1.45 system-ui;color:#143640;background:#faf7f0}canvas{display:block;max-width:100%;margin:auto}button,input{font:inherit;padding:6px}strong{font:700 22px monospace}</style>
+<h1>Is anyone open?</h1>
+<p>Orange H attacks left. Can at least one teammate catch a direct pass and get a normal shot off before pressure arrives? Rate each frame. Use ? if you cannot tell. Each dot needs a vote.</p>
+<div id="info"></div><canvas width="492" height="526" id="court"></canvas>
+<button id="play">Replay</button><input aria-label="Frame" type="range" min="0" max="15" id="seek"><strong id="votes"></strong>
+<p><button id="yes">1 · Yes</button> <button id="no">0 · No</button> <button id="unsure">? · Unsure</button></p>
+<button id="back">Previous</button> <button id="next">Next</button> <button id="save">Save</button> Resume <input id="resume" type="file">
+<script>
+const clips=/*DATA*/[], $=id=>document.getElementById(id),ctx=$('court').getContext('2d');
+let i=0,t=0,timer,answers=Object.fromEntries(clips.map(c=>[c.id,'.'.repeat(16)]));
+function draw(){
+ const c=clips[i];$('seek').value=t;$('info').textContent=c.id+' of '+clips.length+' · Frame '+t+' of 15';
+ $('votes').textContent=answers[c.id].split('').map((v,j)=>j===t?'['+v+']':v).join('');
+ $('back').disabled=i===0;$('next').disabled=i===clips.length-1||answers[c.id].includes('.');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,492,526);ctx.strokeStyle='#b8af9d';ctx.strokeRect(16,16,460,494);ctx.strokeRect(16,183,190,160);
+ ctx.beginPath();ctx.arc(67,263,7,0,7);ctx.stroke();
+ c.x[t].forEach(([x,y],j)=>{ctx.fillStyle=j<5?'#bc4b15':'#195870';ctx.beginPath();ctx.arc(16+(x+46)*10,263+y*10,11,0,7);ctx.fill();ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('HSABChsabc'[j],16+(x+46)*10,267+y*10)})
+}
+function go(j,f){clearInterval(timer);i=j;t=f;draw()}
+$('play').onclick=()=>{go(i,0);timer=setInterval(()=>{t++;draw();if(t===15)clearInterval(timer)},100)};
+$('seek').oninput=e=>go(i,+e.target.value);
+$('next').onclick=()=>go(i+1,0);$('back').onclick=()=>go(i-1,0);
+for(const [id,v] of Object.entries({yes:'1',no:'0',unsure:'?'}))$(id).onclick=()=>{let k=clips[i].id,a=answers[k];answers[k]=a.slice(0,t)+v+a.slice(t+1);go(i,Math.min(15,t+1))};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='frames.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(answers)]));a.click()};
+$('resume').onchange=async e=>{let a=JSON.parse(await e.target.files[0].text());if(!clips.every(c=>typeof a[c.id]==='string'&&/^[01?.]{16}$/.test(a[c.id])))return alert('Wrong file');answers=a;go(Math.max(0,clips.findIndex(c=>a[c.id].includes('.'))),0)};
+draw()
+</script></html>
