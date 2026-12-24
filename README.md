@@ -60,7 +60,7 @@ Pick ten clips using current geometry. Pause when the first teammate opens. Ask 
 
 [Follow-up research](docs/validation/WL1.md) covers 27 sensitivity checks, movement simulations and pass value. Independent validation is pending.
 
-[Python API and tutorials](docs/api.md) · [Experiment protocol](docs/validation/Efficiency.md)
+[Replay lab](https://heemelsaha.github.io/second-look/replay.html) · [Timing study](docs/validation/Decision.md) · [Python tutorials](docs/api.md)
 
 ## Run it
 

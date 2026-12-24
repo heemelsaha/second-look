@@ -5,70 +5,12 @@ from pass_study import attempts, fit, read, standardize
 from window_data import GAMES, data_root, save
 from window_sweep import metrics
 
-from rotate.screens.unthrown import distances, estimate
+from rotate.screens.unthrown import estimate
 
 
-def bounded(v, cap):
-    return v / np.maximum(1, distances(v)[..., None] / cap)
+from second_look.opportunity import arrival, bounded, motion
 
-
-def arrival(delta, velocity, reaction=0.16, accel=18.0, cap=16.0, reach=1.5):
-    """Optimistic arrival bound along the line to a fixed point, seconds."""
-    if (
-        not np.isfinite([reaction, accel, cap, reach]).all()
-        or min(accel, cap) <= 0
-        or min(reaction, reach) < 0
-    ):
-        raise ValueError("Bad movement parameters")
-    v = bounded(velocity, cap)
-    vv = (v * v).sum(-1)
-    dot = (delta * v).sum(-1)
-    c = (delta * delta).sum(-1) - reach**2
-    disc = dot**2 - vv * c
-    crossing = (dot - np.sqrt(np.maximum(disc, 0))) / np.maximum(vv, 1e-12)
-    early = (disc >= 0) & (dot > 0) & (crossing <= reaction)
-    after = delta - v * reaction
-    d = distances(after)
-    u = (after * v).sum(-1) / np.maximum(1e-12, d)
-    need = np.maximum(d - reach, 0)
-    to_cap = (cap - u) / accel
-    covered = (cap + u) * to_cap / 2
-    dt = np.where(
-        need <= covered,
-        (np.sqrt(u * u + 2 * accel * need) - u) / accel,
-        to_cap + (need - covered) / cap,
-    )
-    return np.where(c <= 0, 0, np.where(early, crossing, reaction + dt))
-
-
-def motion(x, speed=53.0, reaction=0.16, accel=18.0, lead=True):
-    """Last observed frame only. Never use the actual pass target."""
-    if (
-        x.shape[-2:] != (10, 2)
-        or x.shape[-3] < 6
-        or not np.isfinite(x).all()
-        or not np.isfinite(speed)
-        or speed <= 14
-    ):
-        raise ValueError("Need valid prefixes and speed above receiver cap")
-    now = x[..., -1, :, :]
-    v = bounded((now - x[..., -6, :, :]) * 5, 14.0)
-    h = now[..., :1, :]
-    offset = now[..., 1:5, :] - h
-    rv = v[..., 1:5, :] * lead
-    b = (offset * rv).sum(-1)
-    a = speed**2 - (rv * rv).sum(-1)
-    flight = (b + np.sqrt(b * b + a * (offset * offset).sum(-1))) / a
-    dest = now[..., 1:5, :] + flight[..., None] * rv
-    inbound = (abs(dest) <= [46, 24.7]).all(-1) & (flight > 0)
-    defenders = now[..., None, 5:, :]
-    dv = v[..., None, 5:, :]
-    m = np.full_like(flight, np.inf)
-    for f in np.arange(1, 21) / 20:
-        loc = h + f * (dest - h)
-        intercept = arrival(loc[..., None, :] - defenders, dv, reaction, accel)
-        m = np.minimum(m, intercept.min(-1) - flight * f)
-    return dict(seconds=m, valid=inbound, catch=dest, flight=flight)
+__all__ = ["arrival", "bounded", "motion"]
 
 
 def main():

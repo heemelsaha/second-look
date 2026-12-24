@@ -71,6 +71,7 @@ def prepare(folder, readers, seed):
 def score(plans, records, truth):
     if set(plans) != set(records) or len(plans) < 4:
         raise ValueError("Missing or extra participant")
+    confidence = any("confidence" in a for answers in records.values() for a in answers)
     rows = {}
     for reader, plan in plans.items():
         responses = records[reader]
@@ -88,6 +89,10 @@ def score(plans, records, truth):
                 raise ValueError("Invalid response")
             if not 0 < a["initial_ms"] <= a["total_ms"] < float("inf"):
                 raise ValueError("Invalid timer")
+            if confidence and (
+                type(a.get("confidence")) is not int or a["confidence"] not in range(1, 6)
+            ):
+                raise ValueError("Invalid confidence")
             rows[reader, k] = a
     result = {}
     for aid, label in [(False, "plain"), (True, "assisted")]:
@@ -109,6 +114,8 @@ def score(plans, records, truth):
                 adjudicated=len(known),
                 n=len(group),
             )
+            if confidence:
+                by_reader[reader]["confidence"] = float(np.mean([a["confidence"] for a in group]))
         pairs = []
         for k in {k for _, k in rows}:
             votes = [
@@ -123,7 +130,9 @@ def score(plans, records, truth):
             pair_agreement=agreement(pairs).get("agreement"),
         )
     changes = {}
-    for metric in ("seconds", "accuracy", "initial_accuracy", "changed", "uncertain"):
+    for metric in ["seconds", "accuracy", "initial_accuracy", "changed", "uncertain"] + (
+        ["confidence"] if confidence else []
+    ):
         delta = np.array(
             [
                 result["assisted"]["readers"][r][metric] - result["plain"]["readers"][r][metric]

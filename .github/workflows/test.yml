@@ -58,6 +58,8 @@ jobs:
           node scripts/check_exposure.cjs
           node scripts/check_sensitivity.cjs
           python scripts/window_results.py
+          python scripts/decision_study.py
+          node scripts/check_replay.cjs
       - name: Check optional Kloppy frame import
         if: matrix.python == '3.12'
         run: uv run --locked --no-editable --with kloppy==3.19.1 python examples/kloppy_check.py

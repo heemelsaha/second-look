@@ -13,7 +13,7 @@ button:disabled{opacity:.5}input[type=range]{width:58%}#count{font:700 16px mono
 <canvas width="460" height="490" id="court"></canvas>
 <button id="play">Replay</button><input id="frame" type="range" min="0" max="15" value="0"><span id="stamp"></span>
 <p id="cue"></p>
-<button data-vote="Y">Yes</button><button data-vote="N">No</button><button data-vote="?">Unsure</button>
+<label>Confidence in final judgement <select id="confidence"><option value="">Select</option><option value="1">1 · Low</option><option>2</option><option>3</option><option>4</option><option value="5">5 · High</option></select></label><br><button data-vote="Y">Yes</button><button data-vote="N">No</button><button data-vote="?">Unsure</button>
 </section>
 <footer><button id="save">Save progress</button> Resume <input type="file" id="resume"></footer>
 <script>
@@ -41,16 +41,16 @@ function replay(){
 }
 slider.oninput=draw;el('play').onclick=replay;
 el('start').onclick=()=>{
- active=true;first=null;start=performance.now();played=false;buttons.forEach(b=>b.disabled=true);
+ el('confidence').value='';el('confidence').disabled=true;active=true;first=null;start=performance.now();played=false;buttons.forEach(b=>b.disabled=true);
  el('stage').hidden=false;el('start').hidden=true;el('save').disabled=true;el('resume').disabled=true;
  el('status').textContent='First impression';replay()
 };
 buttons.forEach(b=>b.onclick=()=>{
  if(!active||!played)return;
  const a=trials[responses.length],elapsed=performance.now()-start;
- if(!first){first={initial:b.dataset.vote,initial_ms:elapsed};played=false;buttons.forEach(v=>v.disabled=true);
+ if(!first){el('confidence').disabled=false;first={initial:b.dataset.vote,initial_ms:elapsed};played=false;buttons.forEach(v=>v.disabled=true);
  el('status').textContent=a.counts?'Final answer · 0 means no model option. Use your own judgement.':'Final answer · check the replay.';replay();return}
- clearInterval(timer);responses.push({...first,id:a.id,aid:!!a.counts,final:b.dataset.vote,total_ms:elapsed});show()
+ if(!el('confidence').value)return alert('Choose confidence first');clearInterval(timer);responses.push({...first,confidence:+el('confidence').value,id:a.id,aid:!!a.counts,final:b.dataset.vote,total_ms:elapsed});show()
 });
 el('save').onclick=()=>{const a=document.createElement('a');a.download=reader+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({reader,responses})]));a.click()};
 el('resume').onchange=async e=>{const d=JSON.parse(await e.target.files[0].text());

@@ -1,3 +1,10 @@
+## 0.14.0rc1
+
+Adds a synthetic one-second replay, conditional pass timing estimates, movement
+decomposition and a Python API for simulated openings. Adds frame-level voting,
+confidence ratings and secondary replication measures. The primary detector
+and frozen forecast remain unchanged. Independent validation is pending.
+
 ## 0.13.0rc1
 
 Added Kloppy and long-format tracking import, three executable notebooks,

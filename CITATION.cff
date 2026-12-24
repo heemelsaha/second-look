@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Saha
     given-names: Heemel
-version: 0.13.0rc1
+version: 0.14.0rc1
 license: MIT
 repository-code: "https://github.com/heemelsaha/second-look"
 url: "https://heemelsaha.github.io/second-look/"
